@@ -7,22 +7,15 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "seed": "node src/seed/seedBugs.js"
+    "seed": "node seed/seedBugs.js"
   },
-  "keywords": [
-    "express",
-    "mongoose",
-    "mongodb",
-    "rest",
-    "bug-tracker"
-  ],
   "author": "Niveditha G",
   "license": "MIT",
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "mongoose": "^8.5.1"
+    "mongoose": "^9.14.2"
   },
   "devDependencies": {
     "nodemon": "^3.1.4"

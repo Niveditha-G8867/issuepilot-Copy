@@ -1,73 +1,82 @@
-import Bug from '../models/Bug.js';
+import Bug, { STATUSES, PRIORITIES } from '../models/Bug.js';
 
-// @desc    Get all bugs
-// @route   GET /api/bugs
-// @access  Public
-export const getAllBugs = async (req, res) => {
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const notFoundBug = (res) => res.status(404).json({ success: false, error: 'Bug not found' });
+
+// GET /api/bugs?search=&status=&priority=&category=
+export const getAllBugs = async (req, res, next) => {
   try {
-    const bugs = await Bug.find().sort({ createdAt: -1 });
-    res.status(200).json({ success: true, count: bugs.length, data: bugs });
+    const filter = {};
+    for (const key of ['status', 'priority', 'category']) {
+      if (typeof req.query[key] === 'string' && req.query[key]) filter[key] = req.query[key];
+    }
+    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+    if (search) {
+      const regex = new RegExp(escapeRegex(search), 'i');
+      filter.$or = [{ title: regex }, { description: regex }, { reporter: regex }];
+    }
+    const bugs = await Bug.find(filter).sort({ createdAt: -1 });
+    res.json({ success: true, count: bugs.length, data: bugs });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-// @desc    Get bug by id
-// @route   GET /api/bugs/:id
-// @access  Public
-export const getBugById = async (req, res) => {
+// GET /api/bugs/stats
+export const getBugStats = async (req, res, next) => {
+  try {
+    const bugs = await Bug.find();
+    const countBy = (key, values) =>
+      Object.fromEntries(values.map((v) => [v, bugs.filter((b) => b[key] === v).length]));
+    res.json({
+      success: true,
+      data: {
+        total: bugs.length,
+        status: countBy('status', STATUSES),
+        priority: countBy('priority', PRIORITIES),
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getBugById = async (req, res, next) => {
   try {
     const bug = await Bug.findById(req.params.id);
-    if (!bug) {
-      return res.status(404).json({ success: false, error: 'Bug not found' });
-    }
-    res.status(200).json({ success: true, data: bug });
+    if (!bug) return notFoundBug(res);
+    res.json({ success: true, data: bug });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-// @desc    Create new bug
-// @route   POST /api/bugs
-// @access  Public
-export const createBug = async (req, res) => {
+export const createBug = async (req, res, next) => {
   try {
     const bug = await Bug.create(req.body);
     res.status(201).json({ success: true, data: bug });
   } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-// @desc    Update bug
-// @route   PUT /api/bugs/:id
-// @access  Public
-export const updateBug = async (req, res) => {
+export const updateBug = async (req, res, next) => {
   try {
-    const bug = await Bug.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
-    if (!bug) {
-      return res.status(404).json({ success: false, error: 'Bug not found' });
-    }
-    res.status(200).json({ success: true, data: bug });
+    const bug = await Bug.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
+    if (!bug) return notFoundBug(res);
+    res.json({ success: true, data: bug });
   } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-// @desc    Delete bug
-// @route   DELETE /api/bugs/:id
-// @access  Public
-export const deleteBug = async (req, res) => {
+export const deleteBug = async (req, res, next) => {
   try {
     const bug = await Bug.findByIdAndDelete(req.params.id);
-    if (!bug) {
-      return res.status(404).json({ success: false, error: 'Bug not found' });
-    }
-    res.status(200).json({ success: true, data: {} });
+    if (!bug) return notFoundBug(res);
+    res.json({ success: true, data: {} });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };

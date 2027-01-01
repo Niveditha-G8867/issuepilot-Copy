@@ -1,5 +1,9 @@
 import mongoose from 'mongoose';
 
+export const CATEGORIES = ['UI/UX', 'Backend', 'Frontend', 'Database', 'Authentication', 'Performance', 'Validation', 'Other'];
+export const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
+export const STATUSES = ['Open', 'In Progress', 'Resolved'];
+
 const bugSchema = new mongoose.Schema(
   {
     title: {
@@ -19,32 +23,19 @@ const bugSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Category is required'],
       trim: true,
-      enum: {
-        values: ['UI/UX', 'Backend', 'Frontend', 'Database', 'Authentication', 'Performance', 'Validation', 'Other'],
-        message: '{VALUE} is not a supported category',
-      },
+      enum: { values: CATEGORIES, message: '{VALUE} is not a supported category' },
     },
     priority: {
       type: String,
-      enum: {
-        values: ['Low', 'Medium', 'High', 'Critical'],
-        message: '{VALUE} is not a valid priority',
-      },
+      enum: { values: PRIORITIES, message: '{VALUE} is not a valid priority' },
       default: 'Medium',
     },
     status: {
       type: String,
-      enum: {
-        values: ['Open', 'In Progress', 'Resolved'],
-        message: '{VALUE} is not a valid status',
-      },
+      enum: { values: STATUSES, message: '{VALUE} is not a valid status' },
       default: 'Open',
     },
-    reporter: {
-      type: String,
-      trim: true,
-      default: 'Anonymous',
-    },
+    reporter: { type: String, trim: true, default: 'Anonymous' },
   },
   { timestamps: true }
 );

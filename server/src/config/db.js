@@ -1,11 +1,13 @@
 import mongoose from 'mongoose';
+import { config } from './index.js';
 
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/issuepilot');
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
+    const conn = await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+    console.log(`MongoDB connected: ${conn.connection.host}`);
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Could not connect to MongoDB: ${error.message}`);
+    console.error('Start MongoDB locally, or set MONGODB_URI in server/.env to your Atlas connection string.');
     process.exit(1);
   }
 };
